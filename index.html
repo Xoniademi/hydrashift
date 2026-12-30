@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>hydrashift • XoniAdemi</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f5f1;--ink:#152924;--muted:#52635d;--line:#d8dfda;--accent:#095e51;--tint:#ddf3ea;--warm:#ffe8cb;--paper:#fff}
+body{margin:0;background:var(--bg);font:16px/1.48 system-ui,sans-serif;color:var(--ink)}
+main,header,footer{max-width:1110px;margin:auto;padding:0 28px}
+header,footer,.row,.nav,.toolbar,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-top:25px;padding-bottom:25px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:750;gap:10px}
+#mark{display:grid;place-items:center;background:var(--accent);border-radius:11px;width:39px;height:39px;color:white}
+button,select,.file{background:white;color:var(--ink);border:1px solid #bcc9c4;cursor:pointer;border-radius:9px;padding:11px 15px;font:600 14px system-ui;min-height:44px;max-width:100%}
+button:hover,.file:hover,select:hover{border-color:var(--accent);box-shadow:0 2px 4px #14203316}
+button.solid,button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #d99636;outline-offset:2px}
+.nav,.toolbar{gap:8px;justify-content:flex-start}
+h1{font-size:clamp(32px,4.8vw,56px);line-height:1.06;letter-spacing:-.05em;max-width:870px;margin:13px 0 15px;text-wrap:balance}
+h2{font-size:19px;letter-spacing:-.45px;line-height:1.3;margin:0 0 14px}
+p{margin:9px 0;color:var(--muted);overflow-wrap:anywhere}
+.intro{padding:40px 0 21px}
+.intro p{max-width:740px;font-size:17px}
+small,.eyebrow,footer{font-size:13px;color:var(--muted)}
+.eyebrow{display:block;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:1.4px;color:var(--accent);text-transform:uppercase}
+.pane,details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:18px;margin-top:15px}
+.hero{background:var(--accent);color:white;border-color:transparent}
+.hero .eyebrow,.hero p,.hero small{color:white;opacity:.9}
+.big{display:block;font-size:clamp(36px,5vw,62px);line-height:1.25;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:12px 0;font-weight:720}
+.pill{border-radius:7px;font-weight:650;font-size:13px;background:var(--tint);color:var(--accent);padding:5px 10px;display:inline-block}
+.warn{background:var(--warm);color:#874014}
+.row{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border:0;padding-bottom:0}
+.row>*{min-width:0}
+.stack{display:grid;gap:18px;align-content:start}
+details{margin-top:18px;padding:17px 21px}
+summary{font-weight:650;cursor:pointer}
+textarea{font:14px/1.5 ui-monospace,monospace;width:100%;height:340px;resize:vertical;border:1px solid var(--line);padding:14px;margin:12px 0;border-radius:8px}
+.track{background:#fff3;border-radius:8px;height:15px;position:relative;margin:25px 0 6px;overflow:hidden}
+.track i{position:absolute;background:white;height:100%;border-radius:3px;min-width:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.cell{background:var(--bg);padding:16px;border-radius:10px}
+.cell strong{display:block;font-size:23px;margin:3px 0;text-transform:capitalize}
+.good{background:var(--tint)}
+.hot{background:var(--warm)}
+#state{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px}
+#err{color:#902f11;font-weight:600}
+footer{margin:28px auto 36px;padding-top:18px;border-top:1px solid var(--line)}
+input[type=checkbox]{accent-color:var(--accent);width:21px;height:21px;margin:0 10px 0 0}
+label.row{justify-content:flex-start;cursor:pointer;gap:2px}
+label.row small{margin-left:auto}
+.num{font-variant-numeric:tabular-nums}
+hr{border:0;border-bottom:1px solid var(--line);margin:18px 0}
+@media(max-width:750px){.split{grid-template-columns:1fr}header,main,footer{padding-left:16px;padding-right:16px}.intro{padding-top:26px}.pane{padding:19px}header{padding-top:16px;padding-bottom:16px}.nav button{padding:10px 12px}.cell{padding:12px}.brand{width:100%}.row{font-size:14px}}
+</style>
+<header>
+<div class="brand"><div id="mark" aria-hidden="true"></div><span id="title"></span></div>
+<div class="nav"><button id="reset">Reset demo</button><button id="open">Open JSON</button><input type="file" hidden id="file" accept=".json,application/json"><button class="solid" id="export">Save report</button></div>
+</header>
+<main>
+<section class="intro"><span class="eyebrow" id="field"></span><h1 id="headline"></h1><p id="subtitle"></p></section>
+<div id="state"><span class="pill" id="source"></span><small>Local session · No network requests</small></div>
+<p id="err" role="alert"></p>
+<div id="report" aria-live="polite"></div>
+<details id="edit"><summary>Edit input data</summary>
+<p id="hint"></p><textarea aria-label="JSON input" id="editor" spellcheck="false" autocorrect="off" autocapitalize="none"></textarea>
+<div class="toolbar"><button class="solid" id="apply">Run analysis</button><button id="save">Save input</button></div>
+</details>
+</main>
+<footer><strong>by XoniAdemi</strong><span>Independent open-source software · MIT · 1.0.0</span></footer>
+<script>'use strict';
+
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function shape(value, fields) {
+  check(value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).sort().join(' ') === fields.split(' ').sort().join(' ') &&
+    fields.split(' ').every(k => Object.hasOwn(value, k)), 'Expected fields: ' + fields);
+}
+function list(items, max, min = 1) {
+  check(Array.isArray(items) && items.length >= min && items.length <= max,
+    'Expected an array with ' + min + ' to ' + max + ' entries');
+  return items;
+}
+function label(x) {
+  check(typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9 ._:/-]{0,63}$/.test(x)
+    && x.trim() === x, 'Expected a short printable identifier');
+  return x;
+}
+function unique(values) {
+  check(new Set(values).size === values.length, 'Duplicate identifier or record');
+  return values;
+}
+function qty(x, min = 0) {
+  check(Number.isSafeInteger(x) && x >= min && x <= 1e9, 'Invalid integer quantity or cost');
+  return x;
+}
+function parse(text) {
+  check(typeof text === 'string' && text.length <= 4000000, 'Input too large');
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('Invalid JSON'); }
+  return data;
+}
+
+// Each seat needs a distinct person. Reassign earlier choices along
+// alternating paths before concluding that a shift cannot be covered.
+function staff(seats, people, absent, courses) {
+  const skills = people.map(p => new Set(p.skills));
+  for (const c of courses) skills[c.index].add(c.skill);
+  const used = new Map();
+  for (let seat=0; seat<seats.length; seat++) {
+    const seen = new Set(), visited = new Set();
+    function place(s) {
+      visited.add(s);
+      for (let i=0; i<people.length; i++) {
+        if (absent.has(people[i].name) || seen.has(i) || !skills[i].has(seats[s])) continue;
+        seen.add(i);
+        if (!used.has(i) || place(used.get(i))) {
+          used.set(i,s);
+          return true;
+        }
+      }
+      return false;
+    }
+    if (!place(seat)) return {ok:false, bottleneck:{
+      seats:[...visited].map(k=>({seat:k+1,skill:seats[k]})),
+      qualified:[...seen].map(i=>people[i].name)}};
+  }
+  const assignment = seats.map((skill,k)=>({seat:k+1,skill}));
+  for (const [i,k] of used) assignment[k].person = people[i].name;
+  return {ok:true,assignment};
+}
+function solve(input) {
+  shape(input, 'seats people outages courses');
+  const seats = list(input.seats,16).map(label);
+  const people = list(input.people,40);
+  const names = unique(people.map(p => {
+    shape(p, 'name skills');
+    unique(list(p.skills,32,0).map(label));
+    return label(p.name);
+  }));
+  const scenarios = [{name:'Normal', absent:new Set()}];
+  for (const row of list(input.outages,24,0)) {
+    shape(row, 'name absent');
+    const absent = new Set(unique(list(row.absent,40).map(label)));
+    for (const id of absent) check(names.includes(id), 'Unknown absent person');
+    scenarios.push({name:label(row.name), absent});
+  }
+  unique(scenarios.map(x=>x.name));
+  const courses = list(input.courses,14,0).map(c => {
+    shape(c, 'person skill cost');
+    const index = names.indexOf(label(c.person));
+    check(index >= 0 && seats.includes(label(c.skill)), 'Unknown course person or skill');
+    check(!people[index].skills.includes(c.skill), 'Skill already held');
+    qty(c.cost,1);
+    return {...c,index};
+  });
+  unique(courses.map(c=>JSON.stringify([c.person,c.skill])));
+  const run = (s,training) => staff(seats,people,s.absent,training);
+  const baseline = scenarios.map(s=>({name:s.name,...run(s,[])}));
+  const failed = scenarios.filter((s,i)=>!baseline[i].ok);
+  const impossible = failed.map(s=>({name:s.name,...run(s,courses)})).filter(x=>!x.ok);
+  const base = {schema:1,baseline,impossible};
+  if (impossible.length) return {...base,status:'infeasible',cost:null,plan:[],after:[]};
+
+  // Branch on a deficient set. Every feasible extension must add an
+  // eligible person outside its current neighbourhood to one of its seats.
+  let best = Infinity, winner = [];
+  const seen = new Set();
+  function search(mask, chosen, cost) {
+    if (cost >= best || seen.has(mask)) return;
+    seen.add(mask);
+    for (const scenario of failed) {
+      const test = run(scenario,chosen);
+      if (test.ok) continue;
+      const {seats:short, qualified} = test.bottleneck;
+      const ids = courses.map((_,i)=>i).filter(i=>{
+        const c = courses[i];
+        return !(mask & (1<<i)) && !scenario.absent.has(c.person) &&
+          !qualified.includes(c.person) && short.some(slot=>slot.skill===c.skill);
+      });
+      ids.sort((i,j)=>courses[i].cost-courses[j].cost);
+      for (const i of ids) search(mask | (1<<i), [...chosen,courses[i]], cost+courses[i].cost);
+      return;
+    }
+    best = cost;
+    winner = chosen;
+  }
+  search(0,[],0);
+  check(Number.isFinite(best),'Search invariant failed');
+  const after = scenarios.map(s=>({name:s.name,...run(s,winner)}));
+  check(after.every(x=>x.ok),'Assignment invariant failed');
+  return {...base,status:best ? 'training' : 'covered', cost:best,
+    plan:winner.map(({person,skill,cost})=>({person,skill,cost})), after};
+}
+if (typeof module !== 'undefined') module.exports = {solve,parse,staff};
+
+const demo = {"seats":["Prepare","Review","Release"],"people":[{"name":"Ada","skills":["Prepare","Review"]},{"name":"Ben","skills":["Prepare","Release"]},{"name":"Cam","skills":["Review","Release"]},{"name":"Dee","skills":["Prepare"]},{"name":"Eli","skills":[]}],"outages":[{"name":"North office offline","absent":["Ada","Ben"]},{"name":"Late train","absent":["Ben","Cam"]},{"name":"Night handover","absent":["Ada","Cam"]}],"courses":[{"person":"Eli","skill":"Release","cost":6},{"person":"Eli","skill":"Review","cost":5},{"person":"Dee","skill":"Review","cost":3},{"person":"Dee","skill":"Release","cost":4},{"person":"Eli","skill":"Prepare","cost":2}]};
+const meta = {
+  name:'HydraShift',accent:'#733127',tint:'#f6e8de',icon:'M12 21v-9M4 4v4l8 6 8-6V4M12 4v5M1 7l3-3 3 3M9 7l3-3 3 3M17 7l3-3 3 3',
+  field:'03   /   Shift resilience',
+  headline:'Who can cover the shift together?',
+  subtitle:'Give every simultaneous duty to a different person. Find the cheapest set of training courses that works across all the absences you listed.',
+  hint:'List one seat per duty, repeating a skill for additional seats. Use one cost unit across all courses. Each outage is independent. Include correlated absences explicitly.'
+};
+let active;
+function resetView(){ active=Math.max(0,report.baseline.findIndex(x=>!x.ok)); }
+function view(d,r) {
+  const bad = r.baseline.filter(x=>!x.ok).length;
+  const a = r.baseline[active], b = r.after[active] || r.impossible.find(i=>i.name===a.name);
+  function roster(result) {
+    if (!result) return '<p>No common training plan. Inspect the unresolved scenarios above.</p>';
+    if (result.ok) return result.assignment.map(x=>`<div class="row"><span>${x.seat} · ${esc(x.skill)}</span><b>${esc(x.person)}</b></div>`).join('');
+    const {seats,qualified} = result.bottleneck;
+    return `<p>${pill('Short by '+(seats.length-qualified.length)+' in this group',true)}</p>
+      <p>${seats.length} duties compete for ${qualified.length} available people.</p><b>${seats.map(x=>esc(x.skill)).join(' + ')}</b><p>Qualified and present · ${qualified.map(esc).join(', ')||'Nobody'}</p>`;
+  }
+  return `<div class="split"><section class="pane hero">
+    <span class="eyebrow">Minimum total training cost</span><strong class="big">${r.cost===null?'No plan':fmt(r.cost)}</strong>
+    <p>${bad} of ${r.baseline.length} scenarios lack cover before training.</p>
+    <small>${r.cost===null?'Still short after every course · '+r.impossible.map(x=>esc(x.name)).join(', '):'One training plan covers every listed scenario. People may switch roles between scenarios.'}</small>
+    </section><section class="pane"><h2>Training plan</h2>
+    ${r.plan.map(c=>`<div class="row"><span>${esc(c.person)} → ${esc(c.skill)}</span><b>${fmt(c.cost)}</b></div>`).join('') || (r.cost===0?'All scenarios already have cover.':'Expand the course list or add staff.')}
+    <p>Costs use the units in your input. Confirm eligibility before assigning a duty.</p></section></div>
+    <section class="pane" style="margin-top:18px"><label for="scenario"><b>Inspect a scenario </b></label><select id="scenario">
+    ${r.baseline.map((x,i)=>`<option value="${i}" ${i===active?'selected':''}>${esc(x.name)}${x.ok?'':' · gap'}</option>`).join('')}</select>
+    <p>Absent · ${active?d.outages[active-1].absent.map(esc).join(', '):'Nobody'}</p>
+    <div class="split"><div><h2>Before</h2>${roster(a)}</div><div><h2>${r.cost===null?'With all courses if still short':'After training'}</h2>${roster(b)}</div></div></section>`;
+}
+function wire(d,r) {
+  $('scenario').onchange = e=>{active=Number(e.target.value);paint();$('scenario').focus({preventScroll:true});};
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt = n => n.toLocaleString('en-GB');
+const pill = (s,warn=false) => '<span class="pill '+(warn?'warn':'')+'">'+esc(s)+'</span>';
+let data, report, sourceName, ticket = 0;
+document.documentElement.style.setProperty('--accent',meta.accent);
+document.documentElement.style.setProperty('--tint',meta.tint);
+$('title').textContent = meta.name;
+$('mark').innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+meta.icon+'"/></svg>';
+for (const id of ['headline','subtitle','field','hint']) $(id).textContent = meta[id];
+function message(text) {
+  report = null;
+  $('export').disabled = $('save').disabled = true;
+  $('report').replaceChildren();
+  $('err').textContent = text;
+  $('source').textContent = 'No active report';
+}
+function paint() {
+  $('report').innerHTML = view(data,report);
+  wire(data,report);
+}
+function run(raw, source, keep=false) {
+  ticket++;
+  $('editor').value = raw;
+  try {
+    const input = parse(raw);
+    const result = solve(input);
+    data = input;
+    report = result;
+    sourceName = source;
+    if (!keep) resetView();
+    $('source').textContent = source;
+    $('err').textContent = '';
+    $('export').disabled = $('save').disabled = false;
+    paint();
+  } catch(e) { message(e.message); }
+}
+function loadDemo() { run(JSON.stringify(demo,null,2),'Example data'); }
+$('reset').onclick = loadDemo;
+$('editor').oninput = () => { ticket++; message('Edits pending. Run analysis to refresh the report.'); };
+$('apply').onclick = () => {
+  run($('editor').value,'Edited data');
+  if (report) $('edit').open = false;
+  $('state').scrollIntoView();
+};
+$('open').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  $('file').value = '';
+  if (!file) return;
+  const id = ++ticket;
+  message('Reading file…');
+  $('editor').value = '';
+  try {
+    check(file.size <= 4000000, 'File over 4 MB');
+    const raw = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (id === ticket) run(raw,'Imported data');
+  } catch(e) { if (id === ticket) message('Choose a UTF-8 JSON file up to 4 MB.'); }
+};
+function download(value,kind) {
+  if (!report) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+  link.download = meta.name.toLowerCase()+'-'+kind+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+$('export').onclick = () => download(report,'report');
+$('save').onclick = () => download(data,'input');
+loadDemo();
+</script>
+</html>
