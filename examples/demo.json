@@ -1,0 +1,22 @@
+{
+  "seats":["Prepare","Review","Release"],
+  "people":[
+    {"name":"Ada","skills":["Prepare","Review"]},
+    {"name":"Ben","skills":["Prepare","Release"]},
+    {"name":"Cam","skills":["Review","Release"]},
+    {"name":"Dee","skills":["Prepare"]},
+    {"name":"Eli","skills":[]}
+  ],
+  "outages":[
+    {"name":"North office offline","absent":["Ada","Ben"]},
+    {"name":"Late train","absent":["Ben","Cam"]},
+    {"name":"Night handover","absent":["Ada","Cam"]}
+  ],
+  "courses":[
+    {"person":"Eli","skill":"Release","cost":6},
+    {"person":"Eli","skill":"Review","cost":5},
+    {"person":"Dee","skill":"Review","cost":3},
+    {"person":"Dee","skill":"Release","cost":4},
+    {"person":"Eli","skill":"Prepare","cost":2}
+  ]
+}
